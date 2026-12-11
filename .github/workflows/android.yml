@@ -41,6 +41,18 @@ jobs:
             -keyalg RSA -keysize 2048 -validity 10000 \
             -dname "CN=Android Debug,O=Android,C=US"
 
+      - name: Configure Godot editor settings
+        run: |
+          mkdir -p "$HOME/.config/godot"
+          cat > "$HOME/.config/godot/editor_settings-4.3.tres" <<'EOF'
+[gd_resource type="EditorSettings" format=3]
+
+[resource]
+export/android/java_sdk_path = "__JAVA_HOME__"
+export/android/android_sdk_path = "__ANDROID_HOME__"
+EOF
+          sed -i "s|__JAVA_HOME__|$JAVA_HOME|; s|__ANDROID_HOME__|${ANDROID_HOME:-/usr/local/lib/android/sdk}|" "$HOME/.config/godot/editor_settings-4.3.tres"
+
       - name: Export APK
         run: |
           export GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$HOME/.android/debug.keystore"
